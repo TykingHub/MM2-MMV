@@ -1,0 +1,1249 @@
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
+
+-- === ELIMINAR INTERFAZ Y RESTAURAR ESTADOS ANTERIORES SI SE RE-EJECUTA ===
+if CoreGui:FindFirstChild("WazinMM2Hub") then
+    CoreGui.WazinMM2Hub:Destroy()
+end
+
+pcall(function()
+    if LocalPlayer.Character then
+        local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid.PlatformStand = false
+        end
+        for _, part in ipairs(LocalPlayer.Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = true
+            end
+        end
+    end
+end)
+
+-- Crear el ScreenGui principal
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "WazinMM2Hub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = CoreGui 
+
+-- === ESTILOS Y COLORES ===
+local ColorFondo = Color3.fromRGB(15, 15, 22) 
+local ColorAcento = Color3.fromRGB(255, 69, 58) 
+local ColorSecundario = Color3.fromRGB(22, 22, 30)
+
+-- === BOTÓN FLOTANTE PRINCIPAL ===
+local FloatingButton = Instance.new("TextButton")
+FloatingButton.Size = UDim2.new(0, 50, 0, 50)
+FloatingButton.Position = UDim2.new(0.05, 0, 0.5, 0)
+FloatingButton.BackgroundColor3 = ColorFondo
+FloatingButton.BackgroundTransparency = 0.3
+FloatingButton.Text = "W"
+FloatingButton.TextColor3 = ColorAcento
+FloatingButton.Font = Enum.Font.GothamBold
+FloatingButton.TextSize = 22
+FloatingButton.Visible = false
+FloatingButton.Parent = ScreenGui
+
+local FloatCorner = Instance.new("UICorner")
+FloatCorner.CornerRadius = UDim.new(1, 0)
+FloatCorner.Parent = FloatingButton
+
+local FloatStroke = Instance.new("UIStroke")
+FloatStroke.Color = ColorAcento
+FloatStroke.Thickness = 2
+FloatStroke.Parent = FloatingButton
+
+-- === MARCO PRINCIPAL ===
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 600, 0, 400)
+MainFrame.Position = UDim2.new(0.5, -300, 0.5, -200)
+MainFrame.BackgroundColor3 = ColorFondo
+MainFrame.BackgroundTransparency = 0.25 
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = ColorAcento
+MainStroke.Thickness = 1.5
+MainStroke.Parent = MainFrame
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 10)
+MainCorner.Parent = MainFrame
+
+-- === BARRA SUPERIOR ===
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 38)
+TopBar.BackgroundColor3 = ColorSecundario
+TopBar.BackgroundTransparency = 0.2
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+
+local TopBarCorner = Instance.new("UICorner")
+TopBarCorner.CornerRadius = UDim.new(0, 10)
+TopBarCorner.Parent = TopBar
+
+local TopBarFill = Instance.new("Frame")
+TopBarFill.Size = UDim2.new(1, 0, 0, 10)
+TopBarFill.Position = UDim2.new(0, 0, 1, -10)
+TopBarFill.BackgroundColor3 = ColorSecundario
+TopBarFill.BackgroundTransparency = 0.2
+TopBarFill.BorderSizePixel = 0
+TopBarFill.Parent = TopBar
+
+local TopBarLine = Instance.new("Frame")
+TopBarLine.Size = UDim2.new(1, 0, 0, 1)
+TopBarLine.Position = UDim2.new(0, 0, 1, 0)
+TopBarLine.BackgroundColor3 = ColorAcento
+TopBarLine.BorderSizePixel = 0
+TopBarLine.Parent = TopBar
+
+-- === TÍTULO ===
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -50, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "Wazin Mods - MM2 Hub Pro"
+Title.TextColor3 = ColorAcento
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 12
+Title.ZIndex = 2
+Title.Parent = TopBar
+
+-- === BOTÓN MINIMIZAR (-) ===
+local MinButton = Instance.new("TextButton")
+MinButton.Size = UDim2.new(0, 35, 0, 35)
+MinButton.Position = UDim2.new(1, -35, 0, 0)
+MinButton.BackgroundTransparency = 1
+MinButton.Text = "-"
+MinButton.TextColor3 = ColorAcento
+MinButton.TextSize = 24
+MinButton.Font = Enum.Font.GothamBold
+MinButton.ZIndex = 2
+MinButton.Parent = TopBar
+
+-- === SIDEBAR DE PESTAÑAS ===
+local Sidebar = Instance.new("ScrollingFrame")
+Sidebar.Size = UDim2.new(0, 155, 1, -38)
+Sidebar.Position = UDim2.new(0, 0, 0, 38)
+Sidebar.BackgroundColor3 = ColorSecundario
+Sidebar.BackgroundTransparency = 0.4
+Sidebar.BorderSizePixel = 0
+Sidebar.CanvasSize = UDim2.new(0, 0, 0, 480)
+Sidebar.ScrollBarThickness = 2
+Sidebar.Parent = MainFrame
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.Padding = UDim.new(0, 4)
+UIListLayout.Parent = Sidebar
+
+-- === CONTENEDOR DE PÁGINAS ===
+local Container = Instance.new("Frame")
+Container.Size = UDim2.new(1, -155, 1, -38)
+Container.Position = UDim2.new(0, 155, 0, 38)
+Container.BackgroundTransparency = 1
+Container.Parent = MainFrame
+
+local tabButtons = {}
+local tabPages = {}
+
+local function createMenuSection(name, order)
+    local TabBtn = Instance.new("TextButton")
+    TabBtn.Size = UDim2.new(1, -10, 0, 36)
+    TabBtn.Position = UDim2.new(0, 5, 0, 0)
+    TabBtn.BackgroundColor3 = ColorSecundario
+    TabBtn.BackgroundTransparency = 0.6
+    TabBtn.Text = "  " .. name
+    TabBtn.TextColor3 = Color3.fromRGB(180, 180, 190)
+    TabBtn.Font = Enum.Font.GothamSemibold
+    TabBtn.TextSize = 11
+    TabBtn.TextXAlignment = Enum.TextXAlignment.Left
+    TabBtn.LayoutOrder = order
+    TabBtn.Parent = Sidebar
+
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 6)
+    btnCorner.Parent = TabBtn
+
+    local TabPage = Instance.new("ScrollingFrame")
+    TabPage.Size = UDim2.new(1, 0, 1, 0)
+    TabPage.BackgroundTransparency = 1
+    TabPage.CanvasSize = UDim2.new(0, 0, 0, 700)
+    TabPage.ScrollBarThickness = 4
+    TabPage.Visible = false
+    TabPage.Parent = Container
+
+    local pageLayout = Instance.new("UIListLayout")
+    pageLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    pageLayout.Padding = UDim.new(0, 6)
+    pageLayout.Parent = TabPage
+
+    local pagePadding = Instance.new("UIPadding")
+    pagePadding.PaddingTop = UDim.new(0, 12)
+    pagePadding.PaddingLeft = UDim.new(0, 12)
+    pagePadding.Parent = TabPage
+
+    table.insert(tabButtons, TabBtn)
+    table.insert(tabPages, TabPage)
+
+    TabBtn.MouseButton1Click:Connect(function()
+        for _, btn in ipairs(tabButtons) do
+            btn.TextColor3 = Color3.fromRGB(180, 180, 190)
+            btn.BackgroundTransparency = 0.6
+        end
+        for _, page in ipairs(tabPages) do
+            page.Visible = false
+        end
+        TabBtn.TextColor3 = ColorAcento
+        TabBtn.BackgroundTransparency = 0.2
+        TabPage.Visible = true
+    end)
+
+    return TabPage
+end
+
+-- Creación de pestañas
+local MainTab = createMenuSection("Main", 1)
+local CombatTab = createMenuSection("Combat", 2)
+local TeleportTab = createMenuSection("Teleport", 3)
+local VisualsTab = createMenuSection("Visuals", 4)
+local LocalTab = createMenuSection("Local", 5)
+local TrollTab = createMenuSection("Troll", 6)
+local MiscTab = createMenuSection("Misc", 7)
+local ConfigTab = createMenuSection("Config", 8)
+
+tabButtons[1].TextColor3 = ColorAcento
+tabButtons[1].BackgroundTransparency = 0.2
+tabPages[1].Visible = true
+
+local function createFeatureToggle(defaultText, parent, callback)
+    local state = false
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 405, 0, 36)
+    btn.BackgroundColor3 = ColorSecundario
+    btn.BackgroundTransparency = 0.3
+    btn.Text = "  " .. defaultText .. ": OFF"
+    btn.TextColor3 = Color3.fromRGB(230, 230, 230)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 11
+    btn.TextXAlignment = Enum.TextXAlignment.Left
+    btn.Parent = parent
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 6)
+    corner.Parent = btn
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = ColorAcento
+    stroke.Transparency = 0.4
+    stroke.Parent = btn
+    
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        if state then
+            btn.Text = "  " .. defaultText .. ": ON"
+            btn.TextColor3 = ColorAcento
+            stroke.Transparency = 0.1
+        else
+            btn.Text = "  " .. defaultText .. ": OFF"
+            btn.TextColor3 = Color3.fromRGB(230, 230, 230)
+            stroke.Transparency = 0.4
+        end
+        if callback then
+            callback(state, btn)
+        end
+    end)
+    
+    return btn
+end
+
+local function createActionButton(buttonText, parent, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 405, 0, 36)
+    btn.BackgroundColor3 = ColorSecundario
+    btn.BackgroundTransparency = 0.3
+    btn.Text = "  " .. buttonText
+    btn.TextColor3 = Color3.fromRGB(230, 230, 230)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 11
+    btn.TextXAlignment = Enum.TextXAlignment.Left
+    btn.Parent = parent
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 6)
+    corner.Parent = btn
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = ColorAcento
+    stroke.Transparency = 0.4
+    stroke.Parent = btn
+
+    btn.MouseButton1Click:Connect(function()
+        if callback then callback() end
+    end)
+    return btn
+end
+
+local function createTextBox(placeholder, parent, callback)
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(0, 405, 0, 36)
+    box.BackgroundColor3 = ColorSecundario
+    box.BackgroundTransparency = 0.3
+    box.PlaceholderText = placeholder
+    box.Text = ""
+    box.TextColor3 = Color3.fromRGB(230, 230, 230)
+    box.PlaceholderColor3 = Color3.fromRGB(150, 150, 150)
+    box.Font = Enum.Font.GothamSemibold
+    box.TextSize = 11
+    box.TextXAlignment = Enum.TextXAlignment.Left
+    box.Parent = parent
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 6)
+    corner.Parent = box
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = ColorAcento
+    stroke.Transparency = 0.4
+    stroke.Parent = box
+
+    box.FocusLost:Connect(function()
+        if callback then callback(box.Text) end
+    end)
+    return box
+end
+
+local function createSlider(title, min, default, max, parent, callback)
+    local sliderValue = default
+    local dragging = false
+    
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 405, 0, 50)
+    frame.BackgroundColor3 = ColorSecundario
+    frame.BackgroundTransparency = 0.3
+    frame.Parent = parent
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 6)
+    corner.Parent = frame
+    
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = ColorAcento
+    stroke.Transparency = 0.4
+    stroke.Parent = frame
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -20, 0, 20)
+    label.Position = UDim2.new(0, 10, 0, 5)
+    label.BackgroundTransparency = 1
+    label.Text = "  " .. title .. ": " .. sliderValue
+    label.TextColor3 = Color3.fromRGB(230, 230, 230)
+    label.Font = Enum.Font.GothamSemibold
+    label.TextSize = 11
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = frame
+    
+    local bgBar = Instance.new("Frame")
+    bgBar.Size = UDim2.new(1, -20, 0, 8)
+    bgBar.Position = UDim2.new(0, 10, 0, 32)
+    bgBar.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    bgBar.BorderSizePixel = 0
+    bgBar.Parent = frame
+    
+    local bgCorner = Instance.new("UICorner")
+    bgCorner.CornerRadius = UDim.new(1, 0)
+    bgCorner.Parent = bgBar
+    
+    local fillBar = Instance.new("Frame")
+    fillBar.Size = UDim2.new((sliderValue - min) / (max - min), 0, 1, 0)
+    fillBar.BackgroundColor3 = ColorAcento
+    fillBar.BorderSizePixel = 0
+    fillBar.Parent = bgBar
+    
+    local fillCorner = Instance.new("UICorner")
+    fillCorner.CornerRadius = UDim.new(1, 0)
+    fillCorner.Parent = fillBar
+    
+    local function update(input)
+        local pos = UDim2.new(math.clamp((input.Position.X - bgBar.AbsolutePosition.X) / bgBar.AbsoluteSize.X, 0, 1), 0, 1, 0)
+        fillBar.Size = pos
+        local percent = fillBar.Size.X.Scale
+        sliderValue = math.floor(min + (max - min) * percent)
+        label.Text = "  " .. title .. ": " .. sliderValue
+        if callback then callback(sliderValue) end
+    end
+    
+    bgBar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            update(input)
+        end
+    end)
+    
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+    
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            update(input)
+        end
+    end)
+    
+    return frame
+end
+
+-- =======================================================
+-- VARIABLES DE CONTROL Y BÚSQUEDA DE JUGADORES
+-- =======================================================
+local farmCoinsEnabled = false
+local autoGrabEnabled = false
+local aimbotEnabled = false
+local antiVoidEnabled = false
+local espMurderEnabled = false
+local espSheriffEnabled = false
+local espInnocentEnabled = false
+local espGunEnabled = false
+
+local speedEnabled = false
+local speedValue = 16
+local jumpEnabled = false
+local jumpValue = 50
+
+local partialTargetName = ""
+
+local function findPlayerByPartial(name)
+    if name == "" then return nil end
+    name = string.lower(name)
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer then
+            if string.find(string.lower(p.Name), name) or string.find(string.lower(p.DisplayName), name) then
+                return p
+            end
+        end
+    end
+    return nil
+end
+
+-- =======================================================
+-- DETECCIÓN DE ROLES (CHARACTER + BACKPACK)
+-- =======================================================
+local function getPlayerRole(player)
+    local role = "Innocent"
+    if not player or not player.Parent then return role end
+    
+    pcall(function()
+        local char = player.Character
+        if char then
+            for _, item in ipairs(char:GetDescendants()) do
+                if item:IsA("Tool") or item:IsA("Model") or item:IsA("Part") or item:IsA("Accessory") then
+                    local name = string.lower(item.Name)
+                    if string.find(name, "knife") or string.find(name, "cuchillo") or string.find(name, "murder") then
+                        role = "Murderer"
+                        return
+                    elseif string.find(name, "gun") or string.find(name, "revolver") or string.find(name, "pistola") or string.find(name, "sheriff") then
+                        role = "Sheriff"
+                        return
+                    end
+                end
+            end
+        end
+        
+        local backpack = player:FindFirstChild("Backpack")
+        if backpack then
+            for _, item in ipairs(backpack:GetChildren()) do
+                if item:IsA("Tool") then
+                    local name = string.lower(item.Name)
+                    if string.find(name, "knife") or string.find(name, "cuchillo") or string.find(name, "murder") then
+                        role = "Murderer"
+                        return
+                    elseif string.find(name, "gun") or string.find(name, "revolver") or string.find(name, "pistola") or string.find(name, "sheriff") then
+                        role = "Sheriff"
+                        return
+                    end
+                end
+            end
+        end
+    end)
+    return role
+end
+
+local function getMurderer()
+    for _, p in ipairs(Players:GetPlayers()) do
+        if getPlayerRole(p) == "Murderer" then return p end
+    end
+    return nil
+end
+
+local function getSheriff()
+    for _, p in ipairs(Players:GetPlayers()) do
+        if getPlayerRole(p) == "Sheriff" then return p end
+    end
+    return nil
+end
+
+-- Comprobación estricta: Solo si la pistola está equipada en la mano (Character)
+local function localPlayerHasGunEquipped()
+    local char = LocalPlayer.Character
+    if not char then return false end
+    for _, item in ipairs(char:GetChildren()) do
+        if item:IsA("Tool") then
+            local name = string.lower(item.Name)
+            if string.find(name, "gun") or string.find(name, "revolver") or string.find(name, "pistola") or string.find(name, "sheriff") then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+-- =======================================================
+-- SISTEMA ANTI-VACÍO, SPEED Y JUMP (HEARTBEAT)
+-- =======================================================
+RunService.Heartbeat:Connect(function()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        local hrp = LocalPlayer.Character.HumanoidRootPart
+        local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        
+        if antiVoidEnabled and hrp.Position.Y < -30 then
+            hrp.CFrame = CFrame.new(0, 30, 0)
+            hrp.Velocity = Vector3.new(0, 0, 0)
+        end
+        
+        if speedEnabled then
+            humanoid.WalkSpeed = speedValue
+        end
+        
+        if jumpEnabled then
+            humanoid.JumpPower = jumpValue
+        end
+    end
+end)
+
+-- =======================================================
+-- NOCLIP GENERAL PARA EL FARM COINS
+-- =======================================================
+RunService.Stepped:Connect(function()
+    if farmCoinsEnabled and LocalPlayer.Character then
+        for _, part in ipairs(LocalPlayer.Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- =======================================================
+-- 1. FARM COINS
+-- =======================================================
+task.spawn(function()
+    while true do
+        task.wait(0.1)
+        if farmCoinsEnabled then
+            pcall(function()
+                local char = LocalPlayer.Character
+                if char and char:FindFirstChild("HumanoidRootPart") and char:FindFirstChildOfClass("Humanoid") then
+                    local hrp = char.HumanoidRootPart
+                    local humanoid = char:FindFirstChildOfClass("Humanoid")
+                    
+                    humanoid.PlatformStand = true
+                    
+                    for _, obj in ipairs(Workspace:GetDescendants()) do
+                        if not farmCoinsEnabled then break end
+                        if (obj.Name == "Coin" or string.find(string.lower(obj.Name), "coin")) and obj:IsA("BasePart") then
+                            local targetPos = obj.Position
+                            while farmCoinsEnabled and obj and obj.Parent and (hrp.Position - targetPos).Magnitude > 2 do
+                                local currentPos = hrp.Position
+                                local direction = (targetPos - currentPos).Unit
+                                hrp.CFrame = CFrame.new(currentPos + direction * 1.5) * CFrame.Angles(math.rad(90), 0, 0)
+                                task.wait(0.03)
+                            end
+                        end
+                    end
+                end
+            end)
+        else
+            pcall(function()
+                local char = LocalPlayer.Character
+                if char then
+                    local humanoid = char:FindFirstChildOfClass("Humanoid")
+                    if humanoid then humanoid.PlatformStand = false end
+                end
+            end)
+        end
+    end
+end)
+
+-- =======================================================
+-- 2. AUTO GRAB GUN (MÁS RÁPIDO)
+-- =======================================================
+task.spawn(function()
+    while true do
+        task.wait(0.05) -- Revisión de baja latencia para mayor velocidad
+        if autoGrabEnabled then
+            pcall(function()
+                for _, obj in ipairs(Workspace:GetDescendants()) do
+                    if obj.Name == "GunDrop" and obj:IsA("BasePart") then
+                        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                            local hrp = LocalPlayer.Character.HumanoidRootPart
+                            local savedPosition = hrp.CFrame
+                            
+                            hrp.CFrame = obj.CFrame
+                            task.wait(0.05) -- Salto rápido para recoger
+                            hrp.CFrame = savedPosition
+                            
+                            task.wait(0.2) -- Pausa corta para reanudar el bucle con fluidez
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+-- =======================================================
+-- 3. AIMBOT EFICIENTE (SOLO CON LA GUN EQUIPADA)
+-- =======================================================
+task.spawn(function()
+    while true do
+        task.wait(0.02)
+        if aimbotEnabled and localPlayerHasGunEquipped() then
+            pcall(function()
+                local murder = getMurderer()
+                if murder and murder.Character and murder.Character:FindFirstChild("HumanoidRootPart") then
+                    local rootPart = murder.Character.HumanoidRootPart
+                    local velocity = rootPart.Velocity
+                    local predictedPosition = rootPart.Position + (velocity * 0.08)
+                    Camera.CFrame = CFrame.new(Camera.CFrame.Position, predictedPosition)
+                end
+            end)
+        end
+    end
+end)
+
+-- =======================================================
+-- 4. TELEPORTS
+-- =======================================================
+local function teleportToObby()
+    pcall(function()
+        for _, obj in ipairs(Workspace:GetDescendants()) do
+            if string.find(string.lower(obj.Name), "obby") and obj:IsA("BasePart") then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = obj.CFrame + Vector3.new(0, 5, 0)
+                return
+            end
+        end
+        LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-115, 14, 5)
+    end)
+end
+
+local function teleportToMap()
+    pcall(function()
+        for _, child in ipairs(Workspace:GetChildren()) do
+            if child:IsA("Model") and child.Name ~= "CurrentCamera" and child ~= LocalPlayer.Character then
+                local spawnPart = child:FindFirstChild("Spawn", true) or child:FindFirstChild("SpawnLocation", true) or child:FindFirstChild("HumanoidRootPart", true)
+                if spawnPart and spawnPart:IsA("BasePart") then
+                    LocalPlayer.Character.HumanoidRootPart.CFrame = spawnPart.CFrame + Vector3.new(0, 5, 0)
+                    return
+                end
+            end
+        end
+    end)
+end
+
+-- =======================================================
+-- 5. SPIN FLING ULTRA EFICIENTE (MODO GIRO VIOLENTO)
+-- =======================================================
+local function flingTargetPlayer(targetPlayer)
+    pcall(function()
+        local character = LocalPlayer.Character
+        local hrp = character and character:FindFirstChild("HumanoidRootPart")
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        local targetChar = targetPlayer and targetPlayer.Character
+        local targetHrp = targetChar and targetChar:FindFirstChild("HumanoidRootPart")
+        
+        if hrp and targetHrp and humanoid then
+            local savedCFrame = hrp.CFrame
+            local startTime = tick()
+            local duration = 0.4
+            
+            humanoid.PlatformStand = true
+            
+            for _, part in ipairs(character:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide = false end
+            end
+            
+            local bav = Instance.new("BodyAngularVelocity")
+            bav.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+            bav.AngularVelocity = Vector3.new(0, 50000, 0)
+            bav.Parent = hrp
+            
+            local bv = Instance.new("BodyVelocity")
+            bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+            bv.Velocity = Vector3.new(0, 75, 0)
+            bv.Parent = hrp
+            
+            while tick() - startTime < duration and targetHrp and targetHrp.Parent and targetHrp.Parent:FindFirstChild("Humanoid") do
+                hrp.CFrame = targetHrp.CFrame * CFrame.new(0, 0.5, 0)
+                task.wait()
+            end
+            
+            if bav then bav:Destroy() end
+            if bv then bv:Destroy() end
+            
+            hrp.Velocity = Vector3.new(0, 0, 0)
+            hrp.RotVelocity = Vector3.new(0, 0, 0)
+            humanoid.PlatformStand = false
+            
+            for _, part in ipairs(character:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide = true end
+            end
+            
+            hrp.CFrame = savedCFrame
+        end
+    end)
+end
+
+-- =======================================================
+-- SISTEMA DE ESP / HIGHLIGHT OPTIMIZADO (PLAYERS + GUN)
+-- =======================================================
+local function updateESPForPlayer(player)
+    if player == LocalPlayer or not player.Character then return end
+    local char = player.Character
+    local role = getPlayerRole(player)
+    local highlightName = "WazinESP_Highlight"
+    local highlight = char:FindFirstChild(highlightName)
+
+    local shouldShow = false
+    local color = Color3.fromRGB(255, 255, 255)
+
+    if role == "Murderer" and espMurderEnabled then
+        shouldShow = true
+        color = Color3.fromRGB(255, 0, 0)
+    elseif role == "Sheriff" and espSheriffEnabled then
+        shouldShow = true
+        color = Color3.fromRGB(0, 170, 255)
+    elseif role == "Innocent" and espInnocentEnabled then
+        shouldShow = true
+        color = Color3.fromRGB(0, 255, 0)
+    end
+
+    if shouldShow then
+        if not highlight then
+            highlight = Instance.new("Highlight")
+            highlight.Name = highlightName
+            highlight.Adornee = char
+            highlight.FillTransparency = 0.3
+            highlight.OutlineTransparency = 0.2
+            highlight.Parent = char
+        end
+        highlight.FillColor = color
+        highlight.OutlineColor = color
+        highlight.Enabled = true
+    else
+        if highlight then
+            highlight.Enabled = false
+        end
+    end
+end
+
+RunService.RenderStepped:Connect(function()
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then updateESPForPlayer(player) end
+    end
+    
+    -- ESP Gun Logic
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj.Name == "GunDrop" and obj:IsA("BasePart") then
+            local gunHlName = "WazinGun_Highlight"
+            local gunHl = obj:FindFirstChild(gunHlName)
+            if espGunEnabled then
+                if not gunHl then
+                    gunHl = Instance.new("Highlight")
+                    gunHl.Name = gunHlName
+                    gunHl.Adornee = obj
+                    gunHl.FillColor = Color3.fromRGB(255, 221, 0)
+                    gunHl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    gunHl.FillTransparency = 0.2
+                    gunHl.OutlineTransparency = 0.1
+                    gunHl.Parent = obj
+                end
+                gunHl.Enabled = true
+            else
+                if gunHl then
+                    gunHl.Enabled = false
+                end
+            end
+        end
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    if player.Character then
+        local highlight = player.Character:FindFirstChild("WazinESP_Highlight")
+        if highlight then highlight:Destroy() end
+    end
+end)
+
+-- =======================================================
+-- CONTROLES EN LA INTERFAZ
+-- =======================================================
+
+-- Main Tab
+createFeatureToggle("Farm Coins (Acostado + Fly + Noclip)", MainTab, function(state)
+    farmCoinsEnabled = state
+end)
+
+createFeatureToggle("Modificar Velocidad (Speed)", MainTab, function(state)
+    speedEnabled = state
+    if not state and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        LocalPlayer.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = 16
+    end
+end)
+
+createSlider("Velocidad (Speed)", 16, 16, 150, MainTab, function(val)
+    speedValue = val
+end)
+
+createFeatureToggle("Modificar Salto (Jump)", MainTab, function(state)
+    jumpEnabled = state
+    if not state and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        LocalPlayer.Character:FindFirstChildOfClass("Humanoid").JumpPower = 50
+    end
+end)
+
+createSlider("Salto (JumpPower)", 50, 50, 300, MainTab, function(val)
+    jumpValue = val
+end)
+
+-- Combat Tab
+createFeatureToggle("Auto Grab Gun (Ultra Rápido)", CombatTab, function(state)
+    autoGrabEnabled = state
+end)
+
+createFeatureToggle("Apuntado Murder / Aimbot (Solo con Gun Equipada)", CombatTab, function(state)
+    aimbotEnabled = state
+end)
+
+local MurderLabel = Instance.new("TextLabel")
+MurderLabel.Size = UDim2.new(0, 405, 0, 25)
+MurderLabel.BackgroundTransparency = 1
+MurderLabel.Text = "  Murder"
+MurderLabel.TextColor3 = ColorAcento
+MurderLabel.Font = Enum.Font.GothamBold
+MurderLabel.TextSize = 12
+MurderLabel.TextXAlignment = Enum.TextXAlignment.Left
+MurderLabel.Parent = CombatTab
+
+createActionButton("Kill All (Traer jugadores al frente y regresar)", CombatTab, function()
+    pcall(function()
+        local char = LocalPlayer.Character
+        local hrp = char and char:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+
+        local savedCFrames = {}
+        local targets = {}
+
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character then
+                local targetHrp = p.Character:FindFirstChild("HumanoidRootPart")
+                if targetHrp then
+                    savedCFrames[p] = targetHrp.CFrame
+                    table.insert(targets, {player = p, hrp = targetHrp})
+                end
+            end
+        end
+
+        for _, data in ipairs(targets) do
+            if data.hrp and data.hrp.Parent then
+                data.hrp.CFrame = hrp.CFrame * CFrame.new(0, 0, -2)
+            end
+        end
+
+        task.wait(1.2)
+
+        for _, data in ipairs(targets) do
+            if data.hrp and data.hrp.Parent and savedCFrames[data.player] then
+                data.hrp.CFrame = savedCFrames[data.player]
+            end
+        end
+    end)
+end)
+
+-- Teleport Tab
+createActionButton("Teleport Obby", TeleportTab, function()
+    teleportToObby()
+end)
+
+createActionButton("Teleport Mapa", TeleportTab, function()
+    teleportToMap()
+end)
+
+-- Visuals Tab
+createFeatureToggle("ESP Murderer (Rojo)", VisualsTab, function(state)
+    espMurderEnabled = state
+    if not state then
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p.Character then
+                local hl = p.Character:FindFirstChild("WazinESP_Highlight")
+                if hl then hl:Destroy() end
+            end
+        end
+    end
+end)
+
+createFeatureToggle("ESP Sheriff (Azul)", VisualsTab, function(state)
+    espSheriffEnabled = state
+    if not state then
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p.Character then
+                local hl = p.Character:FindFirstChild("WazinESP_Highlight")
+                if hl then hl:Destroy() end
+            end
+        end
+    end
+end)
+
+createFeatureToggle("ESP Innocent (Verde)", VisualsTab, function(state)
+    espInnocentEnabled = state
+    if not state then
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p.Character then
+                local hl = p.Character:FindFirstChild("WazinESP_Highlight")
+                if hl then hl:Destroy() end
+            end
+        end
+    end
+end)
+
+createFeatureToggle("ESP Gun (Amarillo)", VisualsTab, function(state)
+    espGunEnabled = state
+    if not state then
+        for _, obj in ipairs(Workspace:GetDescendants()) do
+            if obj.Name == "GunDrop" then
+                local hl = obj:FindFirstChild("WazinGun_Highlight")
+                if hl then hl:Destroy() end
+            end
+        end
+    end
+end)
+
+-- Local Tab
+createFeatureToggle("Anti-Vacío (Anti-Void)", LocalTab, function(state)
+    antiVoidEnabled = state
+end)
+
+-- Troll Tab
+createTextBox("Escribe parte del nombre del jugador...", TrollTab, function(text)
+    partialTargetName = text
+end)
+
+createActionButton("Spin Fling Jugador Buscado", TrollTab, function()
+    local found = findPlayerByPartial(partialTargetName)
+    if found then
+        flingTargetPlayer(found)
+    end
+end)
+
+createActionButton("Spin Fling Murder", TrollTab, function()
+    local murder = getMurderer()
+    if murder then
+        flingTargetPlayer(murder)
+    end
+end)
+
+createActionButton("Spin Fling Sheriff", TrollTab, function()
+    local sheriff = getSheriff()
+    if sheriff then
+        flingTargetPlayer(sheriff)
+    end
+end)
+
+local ConfigLabel = Instance.new("TextLabel")
+ConfigLabel.Size = UDim2.new(0, 405, 0, 60)
+ConfigLabel.BackgroundTransparency = 1
+ConfigLabel.Text = "TIKTOK: wazin2189\nAimbot condicionado a Gun equipada + Auto Grab ultra rápido."
+ConfigLabel.TextColor3 = Color3.fromRGB(230, 230, 240)
+ConfigLabel.Font = Enum.Font.GothamBold
+ConfigLabel.TextSize = 12
+ConfigLabel.TextXAlignment = Enum.TextXAlignment.Left
+ConfigLabel.Parent = ConfigTab
+
+-- === LÓGICA DE MINIMIZAR Y RESTAURAR ===
+MinButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    FloatingButton.Visible = true
+end)
+
+FloatingButton.MouseButton1Click:Connect(function()
+    FloatingButton.Visible = false
+    MainFrame.Visible = true
+end)
+
+-- === ARRASTRE FLUÍDO DE LA INTERFAZ ===
+local function MakeDraggable(guiObject, dragTarget)
+    dragTarget = dragTarget or guiObject
+    local dragging, dragInput, dragStart, startPos
+
+    dragTarget.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = guiObject.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+
+    dragTarget.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            guiObject.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
+MakeDraggable(MainFrame, TopBar)
+MakeDraggable(FloatingButton)
+
+createFeatureToggle("Jump Bomb (Bubble)", MainTab, function(state)
+    jumpBombEnabled = state
+end)
+
+createFeatureToggle("Jump Gold Bomb (Bubble)", MainTab, function(state)
+    jumpGoldBombEnabled = state
+end)
+
+createFeatureToggle("Auto Dodge", MainTab, function(state)
+    autoDodgeEnabled = state
+end)
+
+createFeatureToggle("Auto Shoot (Sheriff)", CombatTab, function(state)
+    autoShootEnabled = state
+end)
+
+createFeatureToggle("Speed Boost", MainTab, function(state)
+    speedBoostEnabled = state
+    if not state and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        LocalPlayer.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = 16
+    end
+end)
+
+createSlider("Speed Boost Value", 16, 24, 150, MainTab, function(val)
+    speedBoostValue = val
+end)
+
+createFeatureToggle("Fly", MainTab, function(state)
+    flyEnabled = state
+    if not state and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        LocalPlayer.Character:FindFirstChildOfClass("Humanoid").PlatformStand = false
+    end
+end)
+
+createSlider("Fly Speed", 10, 50, 200, MainTab, function(val)
+    flySpeedValue = val
+end)
+
+createFeatureToggle("Noclip", MainTab, function(state)
+    noclipEnabled = state
+end)
+
+createFeatureToggle("Coins Walk", MainTab, function(state)
+    coinsWalkEnabled = state
+end)
+
+createFeatureToggle("Coins Fly", MainTab, function(state)
+    coinsFlyEnabled = state
+end)
+
+local function getToolFromBackpack(toolName)
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    if backpack then
+        for _, tool in ipairs(backpack:GetChildren()) do
+            if tool:IsA("Tool") and string.find(string.lower(tool.Name), string.lower(toolName)) then
+                return tool
+            end
+        end
+    end
+    return nil
+end
+
+local function jumpBombAction(bombNames)
+    local char = LocalPlayer.Character
+    if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    local humanoid = char:FindFirstChildOfClass("Humanoid")
+    if not hrp or not humanoid then return end
+    local bomb = nil
+    for _, bombName in ipairs(bombNames) do
+        bomb = getToolFromBackpack(bombName)
+        if bomb then break end
+    end
+    if not bomb then return end
+    bomb.Parent = char
+    task.wait(0.1)
+    humanoid.Jump = true
+    task.wait(0.35)
+    local savedCFrame = hrp.CFrame
+    hrp.CFrame = CFrame.new(hrp.Position - Vector3.new(0, 3, 0))
+    local VirtualInputManager = game:GetService("VirtualInputManager")
+    VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 0)
+    task.wait(0.05)
+    VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 0)
+    hrp.CFrame = savedCFrame
+    task.wait(0.1)
+    humanoid.Jump = true
+end
+
+local function hasGunEquipped()
+    local char = LocalPlayer.Character
+    if not char then return false end
+    for _, item in ipairs(char:GetChildren()) do
+        if item:IsA("Tool") and string.find(string.lower(item.Name), "gun") then
+            return true
+        end
+    end
+    return false
+end
+
+local function wallCheck(target)
+    local origin = Camera.CFrame.Position
+    local direction = (target.Position - origin).Unit * 500
+    local ray = Ray.new(origin, direction)
+    local hit = Workspace:FindPartOnRayWithIgnoreList(ray, {LocalPlayer.Character})
+    return not hit or hit:IsDescendantOf(target.Parent)
+end
+
+local function shootAtMurderer()
+    if not hasGunEquipped() then return end
+    local murder = getMurderer()
+    if murder and murder.Character then
+        local torso = murder.Character:FindFirstChild("UpperTorso") or murder.Character:FindFirstChild("Torso")
+        if torso and wallCheck(torso) then
+            local VirtualInputManager = game:GetService("VirtualInputManager")
+            VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 0)
+            task.wait(0.05)
+            VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 0)
+        end
+    end
+end
+
+local function getClosestCoin()
+    local best, bestDist = nil, math.huge
+    local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not hrp then return nil end
+    local coinsFolder = ReplicatedStorage:FindFirstChild("Coins")
+    if coinsFolder then
+        for _, coin in ipairs(coinsFolder:GetDescendants()) do
+            if coin:IsA("BasePart") then
+                local dist = (hrp.Position - coin.Position).Magnitude
+                if dist < bestDist then bestDist = dist best = coin end
+            end
+        end
+    end
+    return best
+end
+
+JumpBombBubble.MouseButton1Click:Connect(function()
+    if jumpBombEnabled then jumpBombAction({"Bomb", "Normal Bomb"}) end
+end)
+
+JumpGoldBombBubble.MouseButton1Click:Connect(function()
+    if jumpGoldBombEnabled then jumpBombAction({"Gold Bomb", "Bomb Gold"}) end
+end)
+
+task.spawn(function()
+    while task.wait(0.08) do
+        if autoShootEnabled then shootAtMurderer() end
+    end
+end)
+
+task.spawn(function()
+    while task.wait(0.2) do
+        if coinsWalkEnabled and LocalPlayer.Character then
+            local coin = getClosestCoin()
+            if coin then
+                local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                if humanoid then humanoid:MoveTo(coin.Position) end
+            end
+        end
+    end
+end)
+
+task.spawn(function()
+    while task.wait(0.05) do
+        if coinsFlyEnabled and LocalPlayer.Character then
+            local coin = getClosestCoin()
+            if coin then
+                local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    hrp.CFrame = coin.CFrame + Vector3.new(0, 1, 0)
+                    for _, part in ipairs(LocalPlayer.Character:GetDescendants()) do
+                        if part:IsA("BasePart") then part.CanCollide = false end
+                    end
+                end
+            end
+        end
+    end
+end)
+
+RunService.Heartbeat:Connect(function()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        local hrp = LocalPlayer.Character.HumanoidRootPart
+        local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        
+        if speedBoostEnabled then
+            humanoid.WalkSpeed = speedBoostValue
+        end
+        
+        if noclipEnabled then
+            for _, part in ipairs(LocalPlayer.Character:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide = false end
+            end
+        end
+        
+        if flyEnabled then
+            humanoid.PlatformStand = true
+            local moveDir = Vector3.zero
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + Camera.CFrame.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - Camera.CFrame.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - Camera.CFrame.RightVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + Camera.CFrame.RightVector end
+            if moveDir.Magnitude > 0 then
+                hrp.CFrame = hrp.CFrame + moveDir.Unit * flySpeedValue * 0.01
+            end
+            hrp.Velocity = Vector3.zero
+        end
+        
+        if autoDodgeEnabled then
+            local murder = getMurderer()
+            if murder and murder.Character then
+                local murderRoot = murder.Character:FindFirstChild("HumanoidRootPart")
+                if murderRoot and (hrp.Position - murderRoot.Position).Magnitude < 15 then
+                    local dir = (hrp.Position - murderRoot.Position).Unit
+                    humanoid:Move(dir, false)
+                    if (hrp.Position - murderRoot.Position).Magnitude < 5 then
+                        humanoid.Jump = true
+                    end
+                end
+            end
+        end
+    end
+end)
